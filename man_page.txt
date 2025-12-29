@@ -1,0 +1,144 @@
+NAME
+    mfe - Monster File Editor for editing monster attributes in Angband
+
+SYNOPSIS
+    The program runs in the terminal and requires the following arguments to function:
+    python mfe.py /path/to/gamedata
+
+DESCRIPTION
+    The Monster File Editor (MFE) is a command-line tool for 
+    viewing, editing, and saving monster data stored in the
+    "monster.txt" file. The program loads monsters into memory, 
+    allows searching and modification of attributes, and writes 
+    the updated data to back into "monster.txt". Upon running the
+    program for the first time, a "monster_orig.txt" file will be
+    generated. "monster_orig.txt" is a copy of "monster.txt" and
+    serves as a backup in the event a user's changes need to be
+    reverted back to default settings. 
+
+    The program reads and writes plain text files where monster 
+    attributes are formatted as "key:value" pairs. Invalid lines 
+    or comments (without a colon) are ignored.
+
+OPTIONS
+    /path/to/gamedata
+        Specifies the directory containing the monster data file.
+        The directory must include "monster.txt" for the program
+        to properly execute.
+
+        Example:
+            python mfe.py ~/Angband-4.2.5/lib/gamedata
+
+FILES
+    monster.txt
+        The base file containing all monster data in key:value format.
+        Always used as the file for reading and writing monster data.
+
+    monster_orig.txt
+        The copy of "monster.txt" created if this file does not already
+        exist. This file acts as a backup of the original, unedited
+        monster data.
+
+INTERACTIVE COMMANDS
+    Once MFE is running, the user can enter the following commands:
+
+        s
+            Search for monsters by name (case-insensitive).
+            Matching monsters are listed with numeric options.
+            After selecting a monster, attributes can be edited
+            interactively.
+
+        l
+            List all loaded monsters with index numbers.
+            Selecting a monster number opens the editor for that monster.
+
+        x
+            Save all changes and exit the program. If any monsters
+            were modified, they are written to "monster.txt".
+
+    Within the attribute editor:
+
+        - Enter an attribute name to modify it (e.g. "speed", "color").
+        - Press Enter without input to keep the current value.
+        - Type "done" to finish editing the current monster.
+
+SUPPORTED ATTRIBUTES
+    name            (string)
+    base            (string)
+    color           (string)
+    speed           (integer)
+    hit_points      (integer)
+    hearing         (integer)
+    armor_class     (integer)
+    sleepiness      (integer)
+    depth           (integer)
+    rarity          (integer)
+    experience      (integer)
+    blows           (list of tuples)
+    flags           (list of strings)
+    flags_off       (list of strings)
+    desc            (string)
+
+EXAMPLES
+    To launch the editor:
+        python mfe.py ~/Angband-4.2.5/lib/gamedata
+
+    To search for and edit a monster:
+        > s
+        Enter search term: cat
+        1: scrawny cat
+        2: wild cat
+        3: catoblepas
+        4: Scatha the Worm
+        5: Tevildo, Prince of Cats
+        Select monster by number: 2
+
+        --- Monster Info ---
+        Name: wild cat
+        Base: feline, Color: U
+        Speed: 120, HP: 9, Hearing: 40, AC: 14
+        Sleepiness: 0, Depth: 2, Rarity: 2, Exp: 8
+        Blows: [('CLAW', 'HURT', '1d3'), ('CLAW', 'HURT', '1d3')]
+        Flags: ['BASH_DOOR'], Flags Off: []
+        Description: fistful of needles.
+        -------------------
+    
+        Enter attribute to edit (or 'done' to finish): speed
+        speed [120]: 100
+
+        --- Monster Info ---
+        Name: wild cat
+        Base: feline, Color: U
+        Speed: 100, HP: 9, Hearing: 40, AC: 14
+        Sleepiness: 0, Depth: 2, Rarity: 2, Exp: 8
+        Blows: [('CLAW', 'HURT', '1d3'), ('CLAW', 'HURT', '1d3')]
+        Flags: ['BASH_DOOR'], Flags Off: []
+        Description: fistful of needles.
+        -------------------
+
+        Enter attribute to edit (or 'done' to finish): done
+
+    To list all monsters and edit one:
+        > l
+        1: Goblin
+        2: Orc
+        3: Troll
+        ...
+        Select monster number to edit (or press Enter to cancel): 2
+
+    To save changes and exit:
+        > x
+
+OUTPUT
+    When saving, MFE writes all monsters (modified or not) to "monster.txt". The player image is
+    manually written in at the top of the file to avoid runtime errors.
+
+ERRORS
+    File not found: /path/to/gamedata/monster.txt
+        The specified directory does not contain a valid monster.txt file or monster_orig.txt file.
+
+    Invalid attribute name
+        The entered attribute does not exist in the Monster class.
+
+    Invalid input type
+        A non-integer value was entered for a numeric attribute.
